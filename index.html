@@ -1,22 +1,223 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARMOR — Rekrutacja</title>
+
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARMOR — Rekrutacja</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1d3764,transparent 35%),#0b1020;color:#eef3ff;font:16px/1.5 system-ui}header{padding:20px 6%;background:#09101dcc;border-bottom:1px solid #2a3a5c;letter-spacing:5px;font-weight:900;font-size:23px}header b{color:#5de0dc}main{max-width:850px;width:92%;margin:42px auto}.hero{text-align:center;margin-bottom:25px}.hero h1{font-size:58px;margin:5px}.hero p,.muted{color:#a8b5d1}.panel{background:#131e34;border:1px solid #2a3a5c;border-radius:20px;padding:25px;margin:18px 0;box-shadow:0 18px 50px #0005}.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.role{background:#1b2a46;color:white;text-align:left;border:1px solid #354969;border-radius:14px;padding:18px;cursor:pointer}.role.active,.role:hover{border-color:#5de0dc}.role strong{display:block;font-size:20px}.role small{color:#a8b5d1}label{display:block;margin:15px 0 6px;font-weight:700}input,textarea{width:100%;padding:12px;background:#0b1426;border:1px solid #354969;border-radius:10px;color:white;font:inherit}textarea{min-height:90px}button{padding:11px 17px;border:0;border-radius:10px;background:linear-gradient(90deg,#4c9dff,#4ed8d0);font-weight:800;cursor:pointer;color:#071322}.secondary{background:#293b59;color:white}.yes{background:#164a3b;color:white}.no{background:#542633;color:white}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hidden{display:none!important}.note{margin-top:12px;padding:12px;background:#1a2c46;border-radius:10px}.app{background:#0d182b;border:1px solid #354969;border-radius:13px;padding:16px;margin:13px 0}.answer{background:#1b2a46;border-radius:8px;padding:10px;white-space:pre-wrap}.pill{font-size:12px;color:#5de0dc}.footer{text-align:center;color:#71819f;font-size:12px;margin:30px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#1d3764,transparent 35%),#0b1020;color:#eef3ff;font:16px/1.5 system-ui}
+header{padding:20px 6%;background:#09101dcc;border-bottom:1px solid #2a3a5c;letter-spacing:5px;font-weight:900;font-size:23px}
+header b{color:#5de0dc}
+main{max-width:850px;width:92%;margin:42px auto}
+.hero{text-align:center;margin-bottom:25px}
+.hero h1{font-size:58px;margin:5px}
+.hero p,.muted{color:#a8b5d1}
+.panel{background:#131e34;border:1px solid #2a3a5c;border-radius:20px;padding:25px;margin:18px 0;box-shadow:0 18px 50px #0005}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{background:#1b2a46;color:white;text-align:left;border:1px solid #354969;border-radius:14px;padding:18px;cursor:pointer}
+.role.active,.role:hover{border-color:#5de0dc}
+.role strong{display:block;font-size:20px}
+.role small{color:#a8b5d1}
+label{display:block;margin:15px 0 6px;font-weight:700}
+input,textarea{width:100%;padding:12px;background:#0b1426;border:1px solid #354969;border-radius:10px;color:white;font:inherit}
+textarea{min-height:90px}
+button{padding:11px 17px;border:0;border-radius:10px;background:linear-gradient(90deg,#4c9dff,#4ed8d0);font-weight:800;cursor:pointer;color:#071322}
+button:disabled{opacity:.5;cursor:wait}
+.secondary{background:#293b59;color:white}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hidden{display:none!important}
+.note{margin-top:12px;padding:12px;background:#1a2c46;border-radius:10px}
+.footer{text-align:center;color:#71819f;font-size:12px;margin:30px}
 @media(max-width:600px){.roles{grid-template-columns:1fr}.hero h1{font-size:44px}}
-</style></head><body><header>AR<b>M</b>OR</header><main>
-<section id="home"><div class="hero"><div style="color:#5de0dc;letter-spacing:3px">DOŁĄCZ DO EKIPY</div><h1>ARMOR</h1><p>Wybierz stanowisko, odpowiedz na pytania i wyślij swoje zgłoszenie.</p></div>
-<div class="panel"><h2>Wybierz stanowisko</h2><p class="muted">Na jakie stanowisko aplikujesz?</p><div class="roles"><button class="role" data-role="ChatMod">🛡️ <strong>ChatMod</strong><small>Moderowanie czatu i pilnowanie zasad.</small></button><button class="role" data-role="Helper">🤝 <strong>Helper</strong><small>Pomoc graczom i odpowiadanie na pytania.</small></button></div>
-<div id="formArea" class="hidden"><h2 id="formTitle"></h2><form id="appForm"><label>Nick na serwerze / Discordzie</label><input id="nick" required maxlength="32"><label>Wiek</label><input id="age" type="number" min="13" max="99" required><label>Ile czasu tygodniowo możesz poświęcić?</label><input id="time" required><div id="qs"></div><div class="actions"><button>Wyślij zgłoszenie</button><button type="button" class="secondary" id="cancel">Wróć</button></div></form><div id="msg" class="note hidden"></div></div></div>
-<div class="panel"><h2>Kody dostępu</h2><p class="muted">Panel dla rekrutera.</p><form id="login"><label>Kod</label><input id="code" type="password" autocomplete="off" placeholder="Wpisz kod" required><div class="actions"><button>Wejdź</button></div></form><div id="loginMsg" class="note hidden"></div></div></section>
-<section id="admin" class="hidden"><div class="hero"><div style="color:#5de0dc;letter-spacing:3px">PANEL REKRUTERA</div><h1>Sprawdzanie</h1><p>Przeglądaj odpowiedzi i akceptuj lub odrzucaj zgłoszenia.</p></div><div class="panel"><div class="actions" style="justify-content:space-between"><h2>Zgłoszenia</h2><button class="secondary" id="logout">Wyloguj</button></div><div id="apps"></div></div></section><div class="footer">ARMOR • CENTRUM REKRUTACJI</div></main>
+</style>
+</head>
+<body>
+<header>AR<b>M</b>OR</header>
+<main>
+
+<section id="home">
+<div class="hero">
+<div style="color:#5de0dc;letter-spacing:3px">DOŁĄCZ DO EKIPY</div>
+<h1>ARMOR</h1>
+<p>Wybierz stanowisko, odpowiedz na pytania i wyślij swoje zgłoszenie.</p>
+</div>
+
+<div class="panel">
+<h2>Wybierz stanowisko</h2>
+<p class="muted">Na jakie stanowisko aplikujesz?</p>
+
+<div class="roles">
+<button class="role" data-role="ChatMod">
+🛡️ <strong>ChatMod</strong>
+<small>Moderowanie czatu i pilnowanie zasad.</small>
+</button>
+<button class="role" data-role="Helper">
+🤝 <strong>Helper</strong>
+<small>Pomoc graczom i odpowiadanie na pytania.</small>
+</button>
+</div>
+
+<div id="formArea" class="hidden">
+<h2 id="formTitle"></h2>
+<form id="appForm">
+<label>Nick na serwerze / Discordzie</label>
+<input id="nick" required maxlength="32">
+
+<label>Wiek</label>
+<input id="age" type="number" min="13" max="99" required>
+
+<label>Ile czasu tygodniowo możesz poświęcić?</label>
+<input id="time" required maxlength="100">
+
+<div id="qs"></div>
+
+<div class="actions">
+<button id="sendButton">Wyślij zgłoszenie</button>
+<button type="button" class="secondary" id="cancel">Wróć</button>
+</div>
+</form>
+<div id="msg" class="note hidden"></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Kody dostępu</h2>
+<p class="muted">Panel dla rekrutera.</p>
+<form id="login">
+<label>Kod</label>
+<input id="code" type="password" autocomplete="off" placeholder="Wpisz kod" required>
+<div class="actions"><button>Wejdź</button></div>
+</form>
+<div id="loginMsg" class="note hidden"></div>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="hero">
+<div style="color:#5de0dc;letter-spacing:3px">PANEL REKRUTERA</div>
+<h1>Sprawdzanie</h1>
+<p>Zgłoszenia są zapisywane w Arkuszu Google.</p>
+</div>
+<div class="panel">
+<h2>Twoje zgłoszenia</h2>
+<p class="muted">Otwórz arkusz Google, aby zobaczyć wszystkie zgłoszenia, sprawdzić odpowiedzi i zmieniać ich status.</p>
+<div class="actions">
+<button id="logout" class="secondary">Wyloguj</button>
+</div>
+</div>
+</section>
+
+<div class="footer">ARMOR • CENTRUM REKRUTACJI</div>
+</main>
+
 <script>
-const data={ChatMod:["Co zrobisz, gdy ktoś spamuje na czacie?","Jak zareagujesz, gdy gracze zaczną się wyzywać?","Co zrobisz, jeśli znajomy złamie regulamin?","Dlaczego chcesz zostać ChatModem?"],Helper:["Jak pomożesz graczowi, który nie może wejść na serwer?","Co zrobisz, jeśli nie znasz odpowiedzi na pytanie?","Jak zachowasz spokój wobec niemiłej osoby?","Dlaczego chcesz zostać Helperem?"]};
-let role="";const el=id=>document.getElementById(id);
-document.querySelectorAll(".role").forEach(b=>b.onclick=()=>{role=b.dataset.role;document.querySelectorAll(".role").forEach(x=>x.classList.toggle("active",x===b));el("formTitle").textContent="Formularz — "+role;el("qs").innerHTML=data[role].map((q,i)=>`<label>${i+1}. ${q}</label><textarea id="q${i}" required maxlength="1200"></textarea>`).join("");el("formArea").classList.remove("hidden")});
-el("cancel").onclick=()=>{el("formArea").classList.add("hidden");role=""};
-el("appForm").onsubmit=e=>{e.preventDefault();let list=JSON.parse(localStorage.armorApps||"[]");list.unshift({id:Date.now(),role,nick:el("nick").value,age:el("age").value,time:el("time").value,answers:data[role].map((q,i)=>[q,el("q"+i).value]),status:"Oczekuje"});localStorage.armorApps=JSON.stringify(list);el("appForm").reset();el("msg").textContent="Zgłoszenie wysłane! Dziękujemy za aplikację.";el("msg").classList.remove("hidden")};
-el("login").onsubmit=e=>{e.preventDefault();if(el("code").value==="tojaADM"){el("home").classList.add("hidden");el("admin").classList.remove("hidden");render()}else{el("loginMsg").textContent="Nieprawidłowy kod.";el("loginMsg").classList.remove("hidden")}el("code").value=""};
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function render(){let a=JSON.parse(localStorage.armorApps||"[]");el("apps").innerHTML=a.length?a.map(x=>`<article class="app"><h3>${esc(x.nick)} <span class="pill">${esc(x.role)}</span></h3><p class="muted">Wiek: ${esc(x.age)} • Dostępność: ${esc(x.time)} • ${esc(x.status)}</p>${x.answers.map(v=>`<p><b>${esc(v[0])}</b></p><div class="answer">${esc(v[1])}</div>`).join("")}<div class="actions"><button class="yes" onclick="decide(${x.id},'Zaakceptowano')">Akceptuj</button><button class="no" onclick="decide(${x.id},'Odrzucono')">Odrzuć</button></div></article>`).join(""):'<p class="muted">Brak zgłoszeń.</p>'}
-window.decide=(id,s)=>{let a=JSON.parse(localStorage.armorApps||"[]"),x=a.find(v=>v.id===id);if(x)x.status=s;localStorage.armorApps=JSON.stringify(a);render()};
-el("logout").onclick=()=>{el("admin").classList.add("hidden");el("home").classList.remove("hidden")};
-</script></body></html>
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyL1yfImxyGMedGIoDZFWM1pmA84xMwjwVCbHPecg3kKla_4bRUvBHD3w4iiXjpBwCS/exec";
+
+const data={
+ChatMod:[
+"Co zrobisz, gdy ktoś spamuje na czacie?",
+"Jak zareagujesz, gdy gracze zaczną się wyzywać?",
+"Co zrobisz, jeśli znajomy złamie regulamin?",
+"Dlaczego chcesz zostać ChatModem?"
+],
+Helper:[
+"Jak pomożesz graczowi, który nie może wejść na serwer?",
+"Co zrobisz, jeśli nie znasz odpowiedzi na pytanie?",
+"Jak zachowasz spokój wobec niemiłej osoby?",
+"Dlaczego chcesz zostać Helperem?"
+]
+};
+
+let role="";
+const el=id=>document.getElementById(id);
+
+document.querySelectorAll(".role").forEach(button=>{
+button.onclick=()=>{
+role=button.dataset.role;
+
+document.querySelectorAll(".role").forEach(x=>
+x.classList.toggle("active",x===button)
+);
+
+el("formTitle").textContent="Formularz — "+role;
+
+el("qs").innerHTML=data[role].map((q,i)=>
+`<label>${i+1}. ${q}</label>
+<textarea id="q${i}" required maxlength="1200"></textarea>`
+).join("");
+
+el("msg").classList.add("hidden");
+el("formArea").classList.remove("hidden");
+};
+});
+
+el("cancel").onclick=()=>{
+el("formArea").classList.add("hidden");
+role="";
+};
+
+el("appForm").onsubmit=async e=>{
+e.preventDefault();
+
+if(!role)return;
+
+const button=el("sendButton");
+button.disabled=true;
+button.textContent="Wysyłanie...";
+
+const payload={
+role:role,
+nick:el("nick").value.trim(),
+age:el("age").value,
+time:el("time").value.trim(),
+answers:data[role].map((q,i)=>[q,el("q"+i).value.trim()])
+};
+
+try{
+await fetch(SCRIPT_URL,{
+method:"POST",
+mode:"no-cors",
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
+body:new URLSearchParams({
+payload:JSON.stringify(payload)
+})
+});
+
+el("appForm").reset();
+el("msg").textContent="Wysłano żądanie zgłoszenia. Dziękujemy za aplikację!";
+el("msg").classList.remove("hidden");
+
+}catch(error){
+el("msg").textContent="Nie udało się wysłać zgłoszenia. Spróbuj ponownie.";
+el("msg").classList.remove("hidden");
+}
+
+button.disabled=false;
+button.textContent="Wyślij zgłoszenie";
+};
+
+el("login").onsubmit=e=>{
+e.preventDefault();
+
+if(el("code").value==="tojaADM"){
+el("home").classList.add("hidden");
+el("admin").classList.remove("hidden");
+}else{
+el("loginMsg").textContent="Nieprawidłowy kod.";
+el("loginMsg").classList.remove("hidden");
+}
+
+el("code").value="";
+};
+
+el("logout").onclick=()=>{
+el("admin").classList.add("hidden");
+el("home").classList.remove("hidden");
+};
+</script>
+</body>
+</html>
