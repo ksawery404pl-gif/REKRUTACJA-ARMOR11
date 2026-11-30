@@ -47,7 +47,6 @@ button:disabled{opacity:.5;cursor:wait}
 <div class="panel">
 <h2>Wybierz stanowisko</h2>
 <p class="muted">Na jakie stanowisko aplikujesz?</p>
-
 <div class="roles">
 <button class="role" data-role="ChatMod">
 🛡️ <strong>ChatMod</strong>
@@ -98,11 +97,12 @@ button:disabled{opacity:.5;cursor:wait}
 <div class="hero">
 <div style="color:#5de0dc;letter-spacing:3px">PANEL REKRUTERA</div>
 <h1>Sprawdzanie</h1>
-<p>Zgłoszenia są zapisywane w Arkuszu Google.</p>
+<p>Zgłoszenia z formularzy ARMOR.</p>
 </div>
 <div class="panel">
 <h2>Twoje zgłoszenia</h2>
-<p class="muted">Otwórz arkusz Google, aby zobaczyć wszystkie zgłoszenia, sprawdzić odpowiedzi i zmieniać ich status.</p>
+<button id="refreshApps" class="secondary">Odśwież zgłoszenia</button>
+<div id="appsList"></div>
 <div class="actions">
 <button id="logout" class="secondary">Wyloguj</button>
 </div>
@@ -131,23 +131,17 @@ Helper:[
 };
 
 let role="";
+let adminCode="";
 const el=id=>document.getElementById(id);
 
 document.querySelectorAll(".role").forEach(button=>{
 button.onclick=()=>{
 role=button.dataset.role;
-
-document.querySelectorAll(".role").forEach(x=>
-x.classList.toggle("active",x===button)
-);
-
+document.querySelectorAll(".role").forEach(x=>x.classList.toggle("active",x===button));
 el("formTitle").textContent="Formularz — "+role;
-
 el("qs").innerHTML=data[role].map((q,i)=>
-`<label>${i+1}. ${q}</label>
-<textarea id="q${i}" required maxlength="1200"></textarea>`
+`<label>${i+1}. ${q}</label><textarea id="q${i}" required maxlength="1200"></textarea>`
 ).join("");
-
 el("msg").classList.add("hidden");
 el("formArea").classList.remove("hidden");
 };
@@ -160,7 +154,6 @@ role="";
 
 el("appForm").onsubmit=async e=>{
 e.preventDefault();
-
 if(!role)return;
 
 const button=el("sendButton");
@@ -168,7 +161,7 @@ button.disabled=true;
 button.textContent="Wysyłanie...";
 
 const payload={
-role:role,
+role,
 nick:el("nick").value.trim(),
 age:el("age").value,
 time:el("time").value.trim(),
@@ -179,42 +172,129 @@ try{
 await fetch(SCRIPT_URL,{
 method:"POST",
 mode:"no-cors",
-headers:{
-"Content-Type":"application/x-www-form-urlencoded"
-},
-body:new URLSearchParams({
-payload:JSON.stringify(payload)
-})
+headers:{"Content-Type":"application/x-www-form-urlencoded"},
+body:new URLSearchParams({payload:JSON.stringify(payload)})
 });
-
 el("appForm").reset();
-el("msg").textContent="Wysłano żądanie zgłoszenia. Dziękujemy za aplikację!";
+el("msg").textContent="Wysłano zgłoszenie! Dziękujemy za aplikację.";
 el("msg").classList.remove("hidden");
-
 }catch(error){
 el("msg").textContent="Nie udało się wysłać zgłoszenia. Spróbuj ponownie.";
 el("msg").classList.remove("hidden");
 }
-
 button.disabled=false;
 button.textContent="Wyślij zgłoszenie";
 };
 
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function loadApps(){
+const list=el("appsList");
+list.innerHTML='<p class="muted">Ładowanie zgłoszeń...</p>';
+
+const callback="armorCallback_"+Date.now();
+const script=document.createElement("script");
+
+window[callback]=result=>{
+delete window[callback];
+script.remove();
+if(!result||!result.success){
+list.innerHTML='<p class="note">Nie udało się pobrać zgłoszeń. Sprawdź wdrożenie Apps Script.</p>';
+return;
+}
+renderApps(result.apps||[]);
+};
+
+script.onerror=()=>{
+delete window[callback];
+script.remove();
+list.innerHTML='<p class="note">Błąd połączenia. Spróbuj ponownie.</p>';
+};
+
+script.src=SCRIPT_URL+"?action=list&code="+encodeURIComponent(adminCode)+"&callback="+callback+"&_="+Date.now();
+document.body.appendChild(script);
+}
+
+function renderApps(apps){
+const list=el("appsList");
+if(!apps.length){
+list.innerHTML='<p class="muted">Nie ma jeszcze żadnych zgłoszeń.</p>';
+return;
+}
+
+list.innerHTML=apps.map(app=>{
+const answers=app.answers.map((answer,i)=>`
+<div style="margin-top:12px">
+<b>${i+1}. ${escapeHTML(answer[0])}</b>
+<div class="muted">${escapeHTML(answer[1])}</div>
+</div>`).join("");
+
+const buttons=app.status==="Oczekuje"?`
+<div class="actions">
+<button data-row="${app.row}" data-status="Zaakceptowano">Akceptuj</button>
+<button class="secondary" data-row="${app.row}" data-status="Odrzucono">Odrzuć</button>
+</div>`:"";
+
+return `
+<div class="panel" style="margin:15px 0">
+<h2>${escapeHTML(app.nick)} — ${escapeHTML(app.role)}</h2>
+<p class="muted">
+Data: ${escapeHTML(app.date)}<br>
+Wiek: ${escapeHTML(app.age)}<br>
+Dostępność: ${escapeHTML(app.time)}<br>
+Status: <b>${escapeHTML(app.status)}</b>
+</p>
+${answers}
+${buttons}
+</div>`;
+}).join("");
+
+list.querySelectorAll("button[data-row]").forEach(button=>{
+button.onclick=()=>changeStatus(Number(button.dataset.row),button.dataset.status);
+});
+}
+
+async function changeStatus(row,status){
+if(!confirm("Czy na pewno zmienić status na: "+status+"?"))return;
+
+const payload={action:"status",code:adminCode,row,status};
+
+try{
+await fetch(SCRIPT_URL,{
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"application/x-www-form-urlencoded"},
+body:new URLSearchParams({payload:JSON.stringify(payload)})
+});
+el("appsList").innerHTML='<p class="muted">Zapisuję zmianę statusu...</p>';
+setTimeout(loadApps,1500);
+}catch(error){
+alert("Nie udało się wysłać zmiany. Spróbuj ponownie.");
+}
+}
+
 el("login").onsubmit=e=>{
 e.preventDefault();
-
 if(el("code").value==="tojaADM"){
+adminCode=el("code").value;
 el("home").classList.add("hidden");
 el("admin").classList.remove("hidden");
+loadApps();
 }else{
 el("loginMsg").textContent="Nieprawidłowy kod.";
 el("loginMsg").classList.remove("hidden");
 }
-
 el("code").value="";
 };
 
+el("refreshApps").onclick=loadApps;
+
 el("logout").onclick=()=>{
+adminCode="";
 el("admin").classList.add("hidden");
 el("home").classList.remove("hidden");
 };
